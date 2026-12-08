@@ -13,13 +13,6 @@
 const UPDATE_INTERVAL = 1000;
 const TOAST_DURATION = 3000;
 
-const ALERT_SOUND = {
-    frequency: 800,
-    type: 'sine',
-    duration: 0.5,
-    volume: 0.3
-};
-
 const TIME = {
     SECOND: 1000,
     MINUTE: 1000 * 60,
@@ -347,8 +340,8 @@ function showBrowserNotification(title, options = {}) {
  * Shows timer completion notification
  */
 function showTimerCompleteNotification(timerName) {
-    showBrowserNotification('⏰ Time\'s Up!', {
-        body: `Countdown for "${timerName}" is complete!`,
+    showBrowserNotification('خلص الوقت', {
+        body: `وقت العدّاد «${timerName}» خلص.`,
         tag: `timer-complete-${timerName}`,
         renotify: true
     });
@@ -358,36 +351,11 @@ function showTimerCompleteNotification(timerName) {
  * Shows timer warning notification
  */
 function showTimerWarningNotification(timerName, minutesLeft) {
-    showBrowserNotification('⚠️ Timer Alert', {
-        body: `"${timerName}" has ${minutesLeft} minute(s) remaining!`,
+    showBrowserNotification('تنبيه', {
+        body: `فاضل ${toArabicDigits(minutesLeft)} دقيقة على «${timerName}».`,
         tag: `timer-warning-${timerName}`,
         renotify: true
     });
-}
-
-/**
- * Plays alert sound
- */
-function playAlertSound() {
-    try {
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-
-        oscillator.frequency.value = ALERT_SOUND.frequency;
-        oscillator.type = ALERT_SOUND.type;
-
-        gainNode.gain.setValueAtTime(ALERT_SOUND.volume, audioContext.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + ALERT_SOUND.duration);
-
-        oscillator.start(audioContext.currentTime);
-        oscillator.stop(audioContext.currentTime + ALERT_SOUND.duration);
-    } catch (e) {
-        console.log('الصوت مش مدعوم أو متقفل');
-    }
 }
 
 // ============================================
@@ -583,12 +551,11 @@ function showToast(message, type = TOAST_TYPES.SUCCESS, duration = TOAST_DURATIO
     toast.setAttribute('role', 'alert');
     toast.setAttribute('aria-live', 'polite');
 
-    const icon = type === TOAST_TYPES.SUCCESS ? '✅' : type === TOAST_TYPES.ERROR ? '❌' : '⚠️';
     const title = type === TOAST_TYPES.SUCCESS ? 'تم' : type === TOAST_TYPES.ERROR ? 'خطأ' : 'تنبيه';
 
     toast.innerHTML = `
         <div class="toast-content">
-            <div class="toast-title">${icon} ${title}</div>
+            <div class="toast-title">${title}</div>
             <div class="toast-message">${escapeHtml(message)}</div>
         </div>
         <button class="toast-close" aria-label="إقفل التنبيه">×</button>
@@ -675,7 +642,7 @@ function createTimerCard(timer) {
                 title="احذف العدّاد"
             >×</button>
         </div>
-        ${isExpired ? '<div class="timer-completed-badge" role="status">✓ خلص</div>' : ''}
+        ${isExpired ? '<div class="timer-completed-badge" role="status">خلص</div>' : ''}
         <div class="timer-display ${isExpired ? 'expired-display' : ''}" aria-live="polite" aria-atomic="true">
             <div class="time-unit time-days">
                 <div class="time-value" aria-label="أيام">${timer.formatTime(timeRemaining.days)}</div>
@@ -695,7 +662,7 @@ function createTimerCard(timer) {
             </div>
         </div>
         <div class="timer-progress">
-            <div class="progress-label" aria-hidden="true">${isExpired ? 'Completed' : `التقدم: ${toArabicDigits(Math.round(finalProgress))}٪`}</div>
+            <div class="progress-label" aria-hidden="true">${isExpired ? 'الوقت خلص' : `التقدم: ${toArabicDigits(Math.round(finalProgress))}٪`}</div>
             <div 
                 class="progress-bar-container ${isExpired ? 'expired-progress' : ''}"
                 role="progressbar"
@@ -708,7 +675,7 @@ function createTimerCard(timer) {
             </div>
         </div>
         <div class="timer-target ${isExpired ? 'expired-target' : ''}">
-            ${isExpired ? '✓ ' : ''}الموعد: ${timer.getFormattedTarget()}
+            الموعد: ${timer.getFormattedTarget()}
         </div>
         ${!isExpired ? `
         <div class="timer-actions">
@@ -718,11 +685,11 @@ function createTimerCard(timer) {
                 data-timer-id="${timer.id}"
                 aria-label="عدّل العدّاد ${escapeHtml(timer.name)}"
             >
-                ✏️ تعديل
+                تعديل
             </button>
             ${timer.isPaused 
-                ? `<button class="btn btn-primary" data-action="resume" data-timer-id="${timer.id}" aria-label="استكمل العدّاد">▶️ استكمال</button>`
-                : `<button class="btn btn-pause" data-action="pause" data-timer-id="${timer.id}" aria-label="أوقف العدّاد مؤقتًا">⏸️ إيقاف</button>`
+                ? `<button class="btn btn-primary" data-action="resume" data-timer-id="${timer.id}" aria-label="استكمل العدّاد">استكمال</button>`
+                : `<button class="btn btn-pause" data-action="pause" data-timer-id="${timer.id}" aria-label="أوقف العدّاد مؤقتًا">إيقاف</button>`
             }
         </div>
         ` : ''}
@@ -829,9 +796,9 @@ function showAlertModal(timerName, onClose) {
     if (!modal || !modalBody) return;
 
     modalBody.innerHTML = `
-        <h2 id="modalTitle">🎉 Time's Up!</h2>
-        <p>Countdown for "${escapeHtml(timerName)}" is complete!</p>
-        <button id="closeAlertBtn" class="btn btn-primary" autofocus>OK</button>
+        <h2 id="modalTitle">خلص الوقت</h2>
+        <p>وقت العدّاد <bdi>«${escapeHtml(timerName)}»</bdi> خلص.</p>
+        <button id="closeAlertBtn" class="btn btn-primary" autofocus>تمام</button>
     `;
 
     modal.classList.add('show');
@@ -1082,9 +1049,8 @@ function startGlobalInterval() {
 
             if (timer.shouldShowAlert()) {
                 timer.markAlertShown();
-                showToast(`"${timer.name}" has ${timer.alertBefore} minutes remaining!`, TOAST_TYPES.WARNING);
+                showToast(`فاضل ${toArabicDigits(timer.alertBefore)} دقيقة على «${timer.name}».`, TOAST_TYPES.WARNING);
                 showTimerWarningNotification(timer.name, timer.alertBefore);
-                playAlertSound();
             }
 
             if (timeRemaining.expired && !timer.isExpired) {
@@ -1103,7 +1069,6 @@ function handleTimerExpiration(timer) {
 
     showAlertModal(timer.name, () => {});
     showTimerCompleteNotification(timer.name);
-    playAlertSound();
 
     setTimeout(() => {
         renderTimersList();
@@ -1172,7 +1137,7 @@ function addTimer(name, targetDate, targetTime, alertBefore = 0) {
     timers.push(timer);
     saveTimers(timers);
     renderTimersList();
-    showToast(`"${name}" added`, TOAST_TYPES.SUCCESS);
+    showToast(`تمت إضافة «${name}».`, TOAST_TYPES.SUCCESS);
 }
 
 /**
@@ -1186,7 +1151,7 @@ function deleteTimer(id) {
         timers = timers.filter(t => t.id !== id);
         saveTimers(timers);
         renderTimersList();
-        showToast(`"${timer.name}" deleted`, TOAST_TYPES.SUCCESS);
+        showToast(`اتحذف «${timer.name}».`, TOAST_TYPES.SUCCESS);
     });
 }
 
@@ -1201,7 +1166,7 @@ function editTimer(id) {
         timer.update(data.name, data.targetDate, data.targetTime, data.alertBefore);
         saveTimers(timers);
         renderTimersList();
-        showToast(`"${data.name}" updated`, TOAST_TYPES.SUCCESS);
+        showToast(`اتعدّل «${data.name}».`, TOAST_TYPES.SUCCESS);
     });
 }
 
@@ -1221,7 +1186,7 @@ function pauseTimer(id) {
     timer.pause();
     saveTimers(timers);
     renderTimersList();
-    showToast(`"${timer.name}" paused`, TOAST_TYPES.SUCCESS);
+    showToast(`اتوقف «${timer.name}» مؤقتًا.`, TOAST_TYPES.SUCCESS);
 }
 
 /**
@@ -1240,7 +1205,7 @@ function resumeTimer(id) {
     timer.resume();
     saveTimers(timers);
     renderTimersList();
-    showToast(`"${timer.name}" resumed`, TOAST_TYPES.SUCCESS);
+    showToast(`رجع «${timer.name}» يعدّ.`, TOAST_TYPES.SUCCESS);
 }
 
 /**
@@ -1290,7 +1255,7 @@ async function toggleNotifications() {
             TOAST_TYPES.SUCCESS
         );
     } else {
-        showToast('Could not enable notifications. Please check browser permissions.', TOAST_TYPES.ERROR);
+        showToast('مش قادر أشغّل التنبيهات. اتأكد من صلاحيات المتصفح.', TOAST_TYPES.ERROR);
     }
 }
 
@@ -1327,7 +1292,7 @@ async function handleImport(e) {
             }
         });
 
-        showToast(`${addedCount} timer(s) imported`, TOAST_TYPES.SUCCESS);
+        showToast(addedCount ? `اتضاف ${toArabicDigits(addedCount)} عدّاد من الملف.` : 'مفيش عدّادات اتضافت من الملف.', TOAST_TYPES.SUCCESS);
     } catch (error) {
         showToast('فشل الاستيراد: ' + error.message, TOAST_TYPES.ERROR);
     }
@@ -1413,7 +1378,7 @@ function setupEventListeners() {
 async function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
         try {
-            const registration = await navigator.serviceWorker.register('/service-worker.js');
+            const registration = await navigator.serviceWorker.register('./service-worker.js');
             console.log('ServiceWorker registered:', registration.scope);
         } catch (error) {
             console.log('ServiceWorker registration failed:', error);
