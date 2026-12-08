@@ -312,6 +312,19 @@ body.dark-theme .time-value { color: #a5b4fc; }
   .controls-bar { justify-content: center; }
 }
 
+/* خانات التاريخ والوقت المخصصة (بدل خانات المتصفح) */
+.timer-form .form-group:nth-of-type(2),
+.timer-form .form-group:nth-of-type(3) { grid-column: 1 / -1; }
+.date-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 84px; gap: 8px; }
+.time-row { display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); gap: 8px; }
+.date-row > *, .time-row > * { min-width: 0; width: 100%; }
+.hint { font-size: .78rem; color: var(--muted); }
+.edit-form .form-group:nth-of-type(1),
+.edit-form .form-group:nth-of-type(2),
+.edit-form .form-group:nth-of-type(3) { grid-column: 1 / -1; }
+.edit-form .date-row { grid-template-columns: 58px minmax(0, 1fr) 76px; }
+.edit-form .time-row { grid-template-columns: 58px 58px minmax(0, 1fr); }
+
 @keyframes slideInRight {
   from { opacity: 0; transform: translateX(16px); }
   to { opacity: 1; transform: translateX(0); }

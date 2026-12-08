@@ -36,7 +36,7 @@
       </header>
 
       <main id="main-content">
-        <form class="timer-form" id="timerForm" aria-label="إضافة عدّاد جديد">
+        <form class="timer-form" id="timerForm" aria-label="إضافة عدّاد جديد" novalidate>
           <div class="form-group">
             <label for="timerName">اسم العدّاد</label>
             <input
@@ -52,33 +52,86 @@
           </div>
 
           <div class="form-group">
-            <label for="targetDate"
+            <label for="targetDay"
               >التاريخ <span class="required" aria-hidden="true">*</span></label
             >
-            <input
-              type="date"
-              id="targetDate"
-              name="targetDate"
-              required
-              aria-required="true"
-              aria-describedby="targetDateHelp"
-            />
-            <span id="targetDateHelp" class="sr-only">اختار تاريخ نهاية العدّاد</span>
+            <div class="date-row">
+              <input
+                type="text"
+                id="targetDay"
+                name="targetDay"
+                class="input day"
+                inputmode="numeric"
+                maxlength="2"
+                placeholder="يوم"
+                aria-label="اليوم"
+                autocomplete="off"
+                aria-describedby="targetDateHelp"
+              />
+              <select
+                id="targetMonth"
+                name="targetMonth"
+                class="form-select month"
+                aria-label="الشهر"
+                aria-describedby="targetDateHelp"
+              ></select>
+              <input
+                type="text"
+                id="targetYear"
+                name="targetYear"
+                class="input year"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="سنة"
+                aria-label="السنة"
+                autocomplete="off"
+                aria-describedby="targetDateHelp"
+              />
+            </div>
+            <span id="targetDateHelp" class="hint">يوم / شهر / سنة.</span>
           </div>
 
           <div class="form-group">
-            <label for="targetTime"
+            <label for="targetHour"
               >الوقت <span class="required" aria-hidden="true">*</span></label
             >
-            <input
-              type="time"
-              id="targetTime"
-              name="targetTime"
-              required
-              aria-required="true"
-              aria-describedby="targetTimeHelp"
-            />
-            <span id="targetTimeHelp" class="sr-only">اختار وقت نهاية العدّاد</span>
+            <div class="time-row">
+              <input
+                type="text"
+                id="targetHour"
+                name="targetHour"
+                class="input hour"
+                inputmode="numeric"
+                maxlength="2"
+                placeholder="ساعة"
+                aria-label="الساعة"
+                autocomplete="off"
+                aria-describedby="targetTimeHelp"
+              />
+              <input
+                type="text"
+                id="targetMinute"
+                name="targetMinute"
+                class="input minute"
+                inputmode="numeric"
+                maxlength="2"
+                placeholder="دقيقة"
+                aria-label="الدقايق"
+                autocomplete="off"
+                aria-describedby="targetTimeHelp"
+              />
+              <select
+                id="targetPeriod"
+                name="targetPeriod"
+                class="form-select period"
+                aria-label="ص أو م"
+                aria-describedby="targetTimeHelp"
+              >
+                <option value="am">ص</option>
+                <option value="pm">م</option>
+              </select>
+            </div>
+            <span id="targetTimeHelp" class="hint">ساعة / دقيقة / ص أو م.</span>
           </div>
 
           <div class="form-group">
