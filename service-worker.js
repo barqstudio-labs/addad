@@ -1,5 +1,5 @@
 /* عدّاد — عامل الخدمة (مبني على Countdown Timer لـ Serkan Bayraktar، MIT) */
-const CACHE = 'addad-v1';
+const CACHE = 'addad-v4';
 const FILES = ['./', './index.html', './styles.css', './script.js', './manifest.json', './favicon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -16,6 +16,19 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+
+  // التنقل: من الشبكة الأول، ولو مفيش شبكة نرجّع index.html من الكاش
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
       const copy = res.clone();
