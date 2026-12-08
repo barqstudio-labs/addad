@@ -1,5 +1,5 @@
 /* عدّاد — عامل الخدمة (مبني على Countdown Timer لـ Serkan Bayraktar، MIT) */
-const CACHE = 'addad-v4';
+const CACHE = 'addad-v7';
 const FILES = ['./', './index.html', './styles.css', './script.js', './manifest.json', './favicon.svg'];
 
 self.addEventListener('install', (e) => {
