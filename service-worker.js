@@ -1,5 +1,5 @@
 /* عدّاد — عامل الخدمة (مبني على Countdown Timer لـ Serkan Bayraktar، MIT) */
-const CACHE = 'addad-v8';
+const CACHE = 'addad-v9';
 const FILES = ['./', './index.html', './styles.css', './script.js', './manifest.json', './icon.svg', './nawa.js'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +9,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter(k => k !== CACHE && k.startsWith('addad-')).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
