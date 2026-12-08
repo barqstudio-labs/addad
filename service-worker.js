@@ -1,6 +1,6 @@
 /* عدّاد — عامل الخدمة (مبني على Countdown Timer لـ Serkan Bayraktar، MIT) */
-const CACHE = 'addad-v7';
-const FILES = ['./', './index.html', './styles.css', './script.js', './manifest.json', './favicon.svg'];
+const CACHE = 'addad-v8';
+const FILES = ['./', './index.html', './styles.css', './script.js', './manifest.json', './icon.svg', './nawa.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
