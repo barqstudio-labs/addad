@@ -82,6 +82,50 @@ function toArabicDigits(value) {
     return String(value).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
 }
 
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+/** يحوّل الأرقام العربية الهندية لأرقام لاتينية */
+function toLatinDigits(value) {
+    return String(value)
+        .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
+
+/** يخلي الحقل يقبل أرقام فقط ويعرضها بأرقام عربية هندية */
+function arabizeDigits(el) {
+    if (!el) return;
+    el.addEventListener('input', () => {
+        const digits = toLatinDigits(el.value).replace(/[^\d]/g, '');
+        el.value = toArabicDigits(digits);
+    });
+}
+
+/** يملأ قائمة الشهور بالعربي */
+function fillMonthSelect(select, selected) {
+    if (!select) return;
+    select.innerHTML = AR_MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+    if (selected) select.value = String(selected);
+}
+
+/** يقرأ يوم/شهر/سنة + ساعة/دقيقة/ص-م ويرجّع تاريخ ووقت بصيغة التخزين، أو null لو المدخل غير صحيح */
+function readDateTimeFields(dayEl, monthEl, yearEl, hourEl, minuteEl, periodEl) {
+    if (!dayEl || !monthEl || !yearEl || !hourEl || !minuteEl || !periodEl) return null;
+    const day = parseInt(toLatinDigits(dayEl.value), 10);
+    const month = parseInt(monthEl.value, 10);
+    const year = parseInt(toLatinDigits(yearEl.value), 10);
+    const hour12 = parseInt(toLatinDigits(hourEl.value), 10);
+    const minute = parseInt(toLatinDigits(minuteEl.value), 10);
+    if (!day || !month || !year || isNaN(hour12) || isNaN(minute)) return null;
+    if (year < 1900 || year > 2200) return null;
+    if (hour12 < 1 || hour12 > 12 || minute < 0 || minute > 59) return null;
+    const isPM = periodEl.value === 'pm';
+    const hour24 = (hour12 % 12) + (isPM ? 12 : 0);
+    const dt = new Date(year, month - 1, day, hour24, minute, 0);
+    if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    return { targetDate: `${year}-${pad(month)}-${pad(day)}`, targetTime: `${pad(hour24)}:${pad(minute)}` };
+}
+
 /**
  * Converts milliseconds to time components
  */
@@ -525,8 +569,12 @@ function initUI() {
         filterSelect: document.getElementById('filterSelect'),
         sortFilterMenu: document.getElementById('sortFilterMenu'),
         timerName: document.getElementById('timerName'),
-        targetDate: document.getElementById('targetDate'),
-        targetTime: document.getElementById('targetTime'),
+        targetDay: document.getElementById('targetDay'),
+        targetMonth: document.getElementById('targetMonth'),
+        targetYear: document.getElementById('targetYear'),
+        targetHour: document.getElementById('targetHour'),
+        targetMinute: document.getElementById('targetMinute'),
+        targetPeriod: document.getElementById('targetPeriod'),
         alertBefore: document.getElementById('alertBefore'),
         themeToggle: document.getElementById('themeToggle'),
         moonIcon: document.getElementById('moonIcon'),
@@ -534,9 +582,12 @@ function initUI() {
         notificationToggle: document.getElementById('notificationToggle')
     };
 
-    if (elements.targetDate) {
-        elements.targetDate.setAttribute('min', getTodayDateString());
+    if (elements.targetMonth) {
+        fillMonthSelect(elements.targetMonth, new Date().getMonth() + 1);
     }
+    ['targetDay', 'targetYear', 'targetHour', 'targetMinute'].forEach((id) => {
+        arabizeDigits(document.getElementById(id));
+    });
 }
 
 /**
@@ -854,12 +905,25 @@ function showEditModal(timer, onSave) {
                 <input type="text" id="editName" value="${escapeHtml(timer.name)}" maxlength="50" required>
             </div>
             <div class="form-group">
-                <label for="editDate">التاريخ</label>
-                <input type="date" id="editDate" value="${timer.targetDate}" required min="${getTodayDateString()}">
+                <label for="editDay">التاريخ</label>
+                <div class="date-row">
+                    <input type="text" id="editDay" class="input day" inputmode="numeric" maxlength="2" placeholder="يوم" aria-label="اليوم" autocomplete="off">
+                    <select id="editMonth" class="form-select month" aria-label="الشهر"></select>
+                    <input type="text" id="editYear" class="input year" inputmode="numeric" maxlength="4" placeholder="سنة" aria-label="السنة" autocomplete="off">
+                </div>
+                <span class="hint">يوم / شهر / سنة.</span>
             </div>
             <div class="form-group">
-                <label for="editTime">الوقت</label>
-                <input type="time" id="editTime" value="${timer.targetTime}" required>
+                <label for="editHour">الوقت</label>
+                <div class="time-row">
+                    <input type="text" id="editHour" class="input hour" inputmode="numeric" maxlength="2" placeholder="ساعة" aria-label="الساعة" autocomplete="off">
+                    <input type="text" id="editMinute" class="input minute" inputmode="numeric" maxlength="2" placeholder="دقيقة" aria-label="الدقايق" autocomplete="off">
+                    <select id="editPeriod" class="form-select period" aria-label="ص أو م">
+                        <option value="am">ص</option>
+                        <option value="pm">م</option>
+                    </select>
+                </div>
+                <span class="hint">ساعة / دقيقة / ص أو م.</span>
             </div>
             <div class="form-group">
                 <label for="editAlertBefore">تنبيه قبل الموعد</label>
@@ -881,22 +945,41 @@ function showEditModal(timer, onSave) {
 
     modal.classList.add('show');
 
+    const [editY, editM, editD] = String(timer.targetDate || '').split('-').map((n) => parseInt(n, 10));
+    const [editH24, editMin] = String(timer.targetTime || '00:00').split(':').map((n) => parseInt(n, 10));
+    fillMonthSelect(document.getElementById('editMonth'), editM);
+    document.getElementById('editDay').value = editD ? toArabicDigits(editD) : '';
+    document.getElementById('editYear').value = editY ? toArabicDigits(editY) : '';
+    document.getElementById('editHour').value = toArabicDigits((editH24 % 12) || 12);
+    document.getElementById('editMinute').value = toArabicDigits(String(isNaN(editMin) ? 0 : editMin).padStart(2, '0'));
+    document.getElementById('editPeriod').value = editH24 >= 12 ? 'pm' : 'am';
+    ['editDay', 'editYear', 'editHour', 'editMinute'].forEach((id) => arabizeDigits(document.getElementById(id)));
+
     const form = document.getElementById('editForm');
     const cancelBtn = document.getElementById('cancelEditBtn');
 
     form?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const data = {
-            name: document.getElementById('editName').value.trim() || 'عدّاد بدون اسم',
-            targetDate: document.getElementById('editDate').value,
-            targetTime: document.getElementById('editTime').value,
-            alertBefore: parseInt(document.getElementById('editAlertBefore').value)
-        };
+        const parts = readDateTimeFields(
+            document.getElementById('editDay'),
+            document.getElementById('editMonth'),
+            document.getElementById('editYear'),
+            document.getElementById('editHour'),
+            document.getElementById('editMinute'),
+            document.getElementById('editPeriod')
+        );
 
-        if (!data.targetDate || !data.targetTime) {
-            showToast('اختار التاريخ والوقت.', TOAST_TYPES.ERROR);
+        if (!parts) {
+            showToast('اختار تاريخ ووقت صحيحين.', TOAST_TYPES.ERROR);
             return;
         }
+
+        const data = {
+            name: document.getElementById('editName').value.trim() || 'عدّاد بدون اسم',
+            targetDate: parts.targetDate,
+            targetTime: parts.targetTime,
+            alertBefore: parseInt(document.getElementById('editAlertBefore').value)
+        };
 
         const targetDateTime = new Date(`${data.targetDate}T${data.targetTime}`);
         if (targetDateTime <= new Date()) {
@@ -946,10 +1029,18 @@ function updateNotificationToggle(enabled) {
  * Gets form values
  */
 function getFormValues() {
+    const parts = readDateTimeFields(
+        elements.targetDay,
+        elements.targetMonth,
+        elements.targetYear,
+        elements.targetHour,
+        elements.targetMinute,
+        elements.targetPeriod
+    );
     return {
         name: elements.timerName?.value.trim() || 'عدّاد بدون اسم',
-        targetDate: elements.targetDate?.value,
-        targetTime: elements.targetTime?.value,
+        targetDate: parts ? parts.targetDate : '',
+        targetTime: parts ? parts.targetTime : '',
         alertBefore: parseInt(elements.alertBefore?.value) || 0
     };
 }
@@ -959,8 +1050,12 @@ function getFormValues() {
  */
 function resetForm() {
     if (elements.timerName) elements.timerName.value = '';
-    if (elements.targetDate) elements.targetDate.value = '';
-    if (elements.targetTime) elements.targetTime.value = '';
+    ['targetDay', 'targetYear', 'targetHour', 'targetMinute'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    if (elements.targetMonth) elements.targetMonth.value = String(new Date().getMonth() + 1);
+    if (elements.targetPeriod) elements.targetPeriod.value = 'am';
     if (elements.alertBefore) elements.alertBefore.value = '0';
 }
 
@@ -1217,7 +1312,7 @@ function handleFormSubmit(e) {
     const { name, targetDate, targetTime, alertBefore } = getFormValues();
 
     if (!targetDate || !targetTime) {
-        showToast('اختار التاريخ والوقت.', TOAST_TYPES.ERROR);
+        showToast('اختار تاريخ ووقت صحيحين.', TOAST_TYPES.ERROR);
         return;
     }
 
