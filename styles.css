@@ -77,6 +77,11 @@
   --ink-2: var(--n-600);
   --ink-3: var(--n-500);
 
+  /* disabled state — explicit tokens, no opacity */
+  --disabled-bg: var(--surface-3);
+  --disabled-ink: var(--ink-3);
+  --disabled-line: var(--line);
+
   /* semantic — fixed across the family, AA on their soft backgrounds */
   --ok: #1f6b4a;
   --ok-soft: #e6f2ea;
@@ -736,10 +741,18 @@ main {
   transform: translateY(1px);
 }
 .btn:disabled,
-.btn[aria-disabled="true"] {
-  opacity: 0.5;
+.btn[aria-disabled="true"],
+.btn.primary:disabled,
+.btn.primary[aria-disabled="true"],
+.btn.ghost:disabled,
+.btn.ghost[aria-disabled="true"] {
+  background: var(--disabled-bg);
+  border-color: var(--disabled-line);
+  color: var(--disabled-ink);
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
+  opacity: 1;
 }
 .btn.primary {
   background: var(--accent);
